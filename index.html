@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VT SIR Tracker</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="alert" class="alert" aria-live="polite">
+  <div class="alert-avatar-wrap">
+    <div class="alert-ring"></div>
+    <div class="vt-avatar" aria-label="VT SIR">VT</div>
+  </div>
+</div>
+
+<main class="shell">
+<header class="topbar">
+  <div>
+    <div class="eyebrow">PERSONAL LOCATION SYSTEM</div>
+    <h1>VT SIR TRACKER</h1>
+  </div>
+  <div class="status-pill" id="status">● LOCATION OFF</div>
+</header>
+
+<section class="hero">
+  <div class="profile">
+    <div class="profile-avatar vt-avatar-small" aria-label="VT SIR">VT</div>
+    <div>
+      <div class="target-label">TARGET PROFILE</div>
+      <h2>VT SIR</h2>
+      <p class="muted">Your location is shown only on this device.</p>
+    </div>
+  </div>
+  <div class="signal"><span class="dot" id="dot"></span><span id="signal">NO SIGNAL</span></div>
+</section>
+
+<section class="grid">
+<article class="card"><span class="label">CURRENT LOCATION</span><strong id="location">Waiting…</strong></article>
+<article class="card"><span class="label">GPS ACCURACY</span><strong id="accuracy">—</strong></article>
+<article class="card"><span class="label">LAST UPDATED</span><strong id="updated">—</strong></article>
+<article class="card"><span class="label">STATUS</span><strong id="sharing">LOCAL ONLY</strong></article>
+</section>
+
+<section class="map-card">
+<div class="map-head"><div><span class="label">YOUR LIVE MAP</span>
+<div class="map-note">Your location is displayed only in this browser. Nothing is uploaded by this page.</div></div></div>
+<div id="map"></div>
+</section>
+
+<section class="controls">
+<button class="primary" id="start">START LOCATION</button>
+<button class="secondary" id="stop" disabled>STOP LOCATION</button>
+</section>
+
+<div class="privacy">
+<b>🔒 Privacy mode</b>
+<span>This version does not send your coordinates to a tracker dashboard or another person. It only reads your device location after you grant browser permission and displays it here.</span>
+</div>
+
+<footer><span>VT SIR Tracker</span><span>Personal / local-only mode</span></footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map("map").setView([23.3441,85.3096],12);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+
+let marker=null,watchId=null,alertShown=false;
+const $=id=>document.getElementById(id);
+
+function speakTwice(){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const phrase="VT SIR mil gaye hain";
+  const say=()=>{
+    const u=new SpeechSynthesisUtterance(phrase);
+    u.lang="hi-IN"; u.rate=.9; u.pitch=1;
+    speechSynthesis.speak(u);
+  };
+  say();
+  setTimeout(say,1500);
+}
+
+function foundAlert(){
+  $("alert").classList.add("show");
+  speakTwice();
+  setTimeout(()=>$("alert").classList.remove("show"),5000);
+}
+
+function success(pos){
+ const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy;
+ if(!marker) marker=L.marker([lat,lng]).addTo(map);
+ else marker.setLatLng([lat,lng]);
+ marker.bindPopup("<b>VT SIR — You are here</b>").openPopup();
+ map.setView([lat,lng],16);
+
+ $("location").textContent=lat.toFixed(5)+", "+lng.toFixed(5);
+ $("accuracy").textContent="±"+Math.round(acc)+" m";
+ $("updated").textContent=new Date().toLocaleString();
+ $("status").textContent="● LOCATION ACTIVE";
+ $("signal").textContent="GPS DETECTED";
+ $("dot").style.background="var(--ok)";
+ $("sharing").textContent="LOCAL ONLY";
+
+ if(!alertShown){ alertShown=true; foundAlert(); }
+}
+
+function error(err){
+ $("status").textContent="● LOCATION OFF";
+ $("signal").textContent="NO SIGNAL";
+ $("sharing").textContent="NOT ACTIVE";
+ $("location").textContent="Permission not available";
+ $("updated").textContent="—";
+ $("accuracy").textContent="—";
+}
+
+$("start").onclick=()=>{
+ if(!navigator.geolocation){alert("This browser does not support location services.");return;}
+ alertShown=false;
+ watchId=navigator.geolocation.watchPosition(success,error,{
+  enableHighAccuracy:true,maximumAge:5000,timeout:15000
+ });
+ $("start").disabled=true;$("stop").disabled=false;
+};
+
+$("stop").onclick=()=>{
+ if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+ watchId=null;
+ $("start").disabled=false;$("stop").disabled=true;
+ $("status").textContent="● LOCATION OFF";
+ $("signal").textContent="NO SIGNAL";
+ $("dot").style.background="#6b7480";
+ $("sharing").textContent="LOCAL ONLY";
+};
+</script>
+</body>
+</html>
