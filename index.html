@@ -1,140 +1,22 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VT SIR Tracker</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<div id="alert" class="alert" aria-live="polite">
-  <div class="alert-avatar-wrap">
-    <div class="alert-ring"></div>
-    <div class="vt-avatar" aria-label="VT SIR">VT</div>
-  </div>
-</div>
-
-<main class="shell">
-<header class="topbar">
-  <div>
-    <div class="eyebrow">PERSONAL LOCATION SYSTEM</div>
-    <h1>VT SIR TRACKER</h1>
-  </div>
-  <div class="status-pill" id="status">● LOCATION OFF</div>
-</header>
-
-<section class="hero">
-  <div class="profile">
-    <div class="profile-avatar vt-avatar-small" aria-label="VT SIR">VT</div>
-    <div>
-      <div class="target-label">TARGET PROFILE</div>
-      <h2>VT SIR</h2>
-      <p class="muted">Your location is shown only on this device.</p>
-    </div>
-  </div>
-  <div class="signal"><span class="dot" id="dot"></span><span id="signal">NO SIGNAL</span></div>
-</section>
-
-<section class="grid">
-<article class="card"><span class="label">CURRENT LOCATION</span><strong id="location">Waiting…</strong></article>
-<article class="card"><span class="label">GPS ACCURACY</span><strong id="accuracy">—</strong></article>
-<article class="card"><span class="label">LAST UPDATED</span><strong id="updated">—</strong></article>
-<article class="card"><span class="label">STATUS</span><strong id="sharing">LOCAL ONLY</strong></article>
-</section>
-
-<section class="map-card">
-<div class="map-head"><div><span class="label">YOUR LIVE MAP</span>
-<div class="map-note">Your location is displayed only in this browser. Nothing is uploaded by this page.</div></div></div>
-<div id="map"></div>
-</section>
-
-<section class="controls">
-<button class="primary" id="start">START LOCATION</button>
-<button class="secondary" id="stop" disabled>STOP LOCATION</button>
-</section>
-
-<div class="privacy">
-<b>🔒 Privacy mode</b>
-<span>This version does not send your coordinates to a tracker dashboard or another person. It only reads your device location after you grant browser permission and displays it here.</span>
-</div>
-
-<footer><span>VT SIR Tracker</span><span>Personal / local-only mode</span></footer>
-</main>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VT SIR // SPIDER HUD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#02040a;color:#eaf7ff;font-family:Arial,sans-serif}body{min-height:100vh;overflow-x:hidden;background:radial-gradient(circle at 50% 45%,#173c5d,#071321 35%,#02040a 72%)}body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#26b9ed10 1px,transparent 1px),linear-gradient(90deg,#26b9ed10 1px,transparent 1px);background-size:34px 34px}body:after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 48%,#fff0006 50%,transparent 52%);background-size:100% 7px}
+.wrap{width:min(1120px,94%);margin:auto;padding:18px 0 35px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #a9142d;padding:10px 0 17px;position:relative}header:after{content:"";position:absolute;bottom:-2px;left:0;width:42%;height:2px;background:#2bc1f2;box-shadow:0 0 15px #2bc1f2}.brand{display:flex;align-items:center;gap:14px}.spider{width:60px;height:60px;border:2px solid #e51e3a;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#e51e3a;position:relative;box-shadow:0 0 25px #e51e3a55}.spider:before,.spider:after{content:"";position:absolute;background:#e51e3a}.spider:before{height:48px;width:2px}.spider:after{width:48px;height:2px}small,label{display:block;font-size:9px;letter-spacing:2.5px;color:#6ea8c3}h1{margin:3px 0;font-size:clamp(25px,6vw,42px);letter-spacing:5px}.status{font-size:10px;letter-spacing:2px;color:#58ff9b}
+.hero{display:flex;align-items:center;gap:32px;padding:27px 0}.avatar{width:180px;height:180px;flex:0 0 180px;border:2px solid #2bc1f2;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#193f62,#07111e 64%,#02040a);box-shadow:0 0 35px #2bc1f244}.avatar:before{content:"";position:absolute;inset:12px;border:1px solid #2bc1f277;border-radius:50%}.avatar:after{content:"";position:absolute;inset:28px;border:1px dashed #e51e3a99;border-radius:50%}.face{width:96px;height:112px;clip-path:polygon(50% 0,84% 18%,100% 67%,72% 100%,28% 100%,0 67%,16% 18%);display:grid;place-items:center;text-align:center;background:linear-gradient(150deg,#bd172e,#5c0c18 48%,#092c49 49%,#0b5684);border:2px solid #d9f7ff;font-size:24px;font-weight:900;text-shadow:0 0 12px #000;z-index:2}.face span{font-size:8px;letter-spacing:3px;color:#c7f4ff}.web{position:absolute;color:#eafaff;font-size:28px;text-shadow:0 0 10px #2bc1f2;z-index:3}.w1{top:4px;left:23px}.w2{right:18px;bottom:7px}.hero h2{font-size:48px;margin:4px 0;text-shadow:0 0 20px #2bc1f244}.hero p{font-size:10px;letter-spacing:2px;color:#719db5}
+.panel{border:1px solid #1c7396;background:#030b14dd;box-shadow:0 0 40px #2bc1f215}.panelhead{display:flex;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #a9142d;font-size:10px;letter-spacing:2px;color:#8de4ff}.map{height:360px;position:relative;overflow:hidden;background:radial-gradient(circle,#1a4d7022,transparent 45%),linear-gradient(#124354 1px,transparent 1px),linear-gradient(90deg,#124354 1px,transparent 1px);background-size:auto,42px 42px}.webgrid{position:absolute;inset:-20%;opacity:.42;background:radial-gradient(circle,transparent 0 14%,#2bc1f2 14.3% 14.7%,transparent 15% 29%,#2bc1f2 29.3% 29.7%,transparent 30% 44%,#2bc1f2 44.3% 44.7%,transparent 45%),conic-gradient(from 0deg,transparent 0 4%,#2bc1f2 4.2% 4.6%,transparent 4.8% 12.5%,#2bc1f2 12.7% 13.1%,transparent 13.3% 20.8%,#2bc1f2 21% 21.4%,transparent 21.6%);mask-image:radial-gradient(circle,#000 0 42%,transparent 66%);animation:spin 16s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.ring{position:absolute;left:50%;top:50%;width:205px;height:205px;transform:translate(-50%,-50%);border:1px solid #2bc1f2;border-radius:50%;box-shadow:0 0 35px #2bc1f222}.ring:before{content:"";position:absolute;inset:24px;border:1px solid #e51e3a;border-radius:50%}.ring:after{content:"";position:absolute;inset:-17px;border:1px dashed #2bc1f266;border-radius:50%}.cross1,.cross2{position:absolute;left:50%;top:50%;background:#7ddfff66}.cross1{width:340px;height:1px;transform:translate(-50%,-50%)}.cross2{height:340px;width:1px;transform:translate(-50%,-50%)}.target{position:absolute;left:50%;top:50%;width:21px;height:21px;border-radius:50%;background:#e51e3a;transform:translate(-50%,-50%);box-shadow:0 0 15px #e51e3a,0 0 50px #e51e3a88;animation:pulse 1.2s infinite}@keyframes pulse{50%{transform:translate(-50%,-50%) scale(.65);opacity:.65}}.sweep{position:absolute;left:50%;top:50%;width:48%;height:2px;transform-origin:left center;background:linear-gradient(90deg,#2bc1f2,#2bc1f200);box-shadow:0 0 12px #2bc1f2;animation:sweep 3s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}.corner{position:absolute;width:55px;height:55px;border-color:#e51e3a;border-style:solid;opacity:.8}.tl{top:15px;left:15px;border-width:2px 0 0 2px}.tr{top:15px;right:15px;border-width:2px 2px 0 0}.bl{bottom:15px;left:15px;border-width:0 0 2px 2px}.br{bottom:15px;right:15px;border-width:0 2px 2px 0}.coords{position:absolute;left:15px;bottom:14px;color:#8ceaff;font:11px monospace}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}.card{padding:15px;border:1px solid #164d69;background:#050d16;min-height:78px}.card strong{display:block;margin-top:9px;font-size:13px;color:#fff}.buttons{display:flex;gap:10px;margin-top:16px}button{flex:1;padding:15px;border:1px solid #e51e3a;background:linear-gradient(90deg,#a8122b,#e51e3a);color:#fff;font-weight:900;letter-spacing:1.5px;box-shadow:0 0 20px #e51e3828}button.secondary{background:transparent;border-color:#2bc1f2;color:#b3edff}button:disabled{opacity:.35}.privacy{text-align:center;color:#52778b;font-size:10px;line-height:1.6;margin-top:16px}
+@media(max-width:700px){.hero{gap:15px}.avatar{width:120px;height:120px;flex-basis:120px}.face{width:65px;height:76px;font-size:17px}.hero h2{font-size:32px}.cards{grid-template-columns:1fr 1fr}.map{height:280px}}
+</style></head><body><div class="wrap">
+<header><div class="brand"><div class="spider">✦</div><div><small>SPIDER SYSTEM // PERSONAL MODE</small><h1>VT SIR</h1></div></div><div class="status" id="status">● STANDBY</div></header>
+<section class="hero"><div class="avatar"><span class="web w1">╲╱</span><div class="face">VT<br><span>SIR</span></div><span class="web w2">╱╲</span></div><div><label>TARGET PROFILE</label><h2>VT SIR</h2><p>WEB-SLINGER HUD • PERSONAL LOCATION DISPLAY</p></div></section>
+<section class="panel"><div class="panelhead"><span>◉ SPIDER GRID // LOCATION</span><span id="signal">SIGNAL —</span></div><div class="map"><div class="webgrid"></div><div class="ring"></div><div class="cross1"></div><div class="cross2"></div><div class="sweep"></div><div class="target"></div><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><div class="coords" id="coords">AWAITING LOCATION</div></div></section>
+<section class="cards"><div class="card"><label>LOCATION</label><strong id="loc">NOT DETECTED</strong></div><div class="card"><label>ACCURACY</label><strong id="acc">—</strong></div><div class="card"><label>LAST UPDATED</label><strong id="time">—</strong></div><div class="card"><label>DISTANCE MOVED</label><strong id="dist">0 m</strong></div></section>
+<div class="buttons"><button id="start">START LOCATION</button><button class="secondary" id="stop" disabled>STOP LOCATION</button></div>
+<div class="privacy">🔒 PERSONAL MODE — Browser permission is required. Location stays on this device and is not uploaded to a tracking dashboard.</div></div>
 <script>
-const map=L.map("map").setView([23.3441,85.3096],12);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
-
-let marker=null,watchId=null,alertShown=false;
-const $=id=>document.getElementById(id);
-
-function speakTwice(){
-  if(!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const phrase="VT SIR mil gaye hain";
-  const say=()=>{
-    const u=new SpeechSynthesisUtterance(phrase);
-    u.lang="hi-IN"; u.rate=.9; u.pitch=1;
-    speechSynthesis.speak(u);
-  };
-  say();
-  setTimeout(say,1500);
-}
-
-function foundAlert(){
-  $("alert").classList.add("show");
-  speakTwice();
-  setTimeout(()=>$("alert").classList.remove("show"),5000);
-}
-
-function success(pos){
- const lat=pos.coords.latitude,lng=pos.coords.longitude,acc=pos.coords.accuracy;
- if(!marker) marker=L.marker([lat,lng]).addTo(map);
- else marker.setLatLng([lat,lng]);
- marker.bindPopup("<b>VT SIR — You are here</b>").openPopup();
- map.setView([lat,lng],16);
-
- $("location").textContent=lat.toFixed(5)+", "+lng.toFixed(5);
- $("accuracy").textContent="±"+Math.round(acc)+" m";
- $("updated").textContent=new Date().toLocaleString();
- $("status").textContent="● LOCATION ACTIVE";
- $("signal").textContent="GPS DETECTED";
- $("dot").style.background="var(--ok)";
- $("sharing").textContent="LOCAL ONLY";
-
- if(!alertShown){ alertShown=true; foundAlert(); }
-}
-
-function error(err){
- $("status").textContent="● LOCATION OFF";
- $("signal").textContent="NO SIGNAL";
- $("sharing").textContent="NOT ACTIVE";
- $("location").textContent="Permission not available";
- $("updated").textContent="—";
- $("accuracy").textContent="—";
-}
-
-$("start").onclick=()=>{
- if(!navigator.geolocation){alert("This browser does not support location services.");return;}
- alertShown=false;
- watchId=navigator.geolocation.watchPosition(success,error,{
-  enableHighAccuracy:true,maximumAge:5000,timeout:15000
- });
- $("start").disabled=true;$("stop").disabled=false;
-};
-
-$("stop").onclick=()=>{
- if(watchId!==null)navigator.geolocation.clearWatch(watchId);
- watchId=null;
- $("start").disabled=false;$("stop").disabled=true;
- $("status").textContent="● LOCATION OFF";
- $("signal").textContent="NO SIGNAL";
- $("dot").style.background="#6b7480";
- $("sharing").textContent="LOCAL ONLY";
-};
-</script>
-</body>
-</html>
+const $=x=>document.getElementById(x);let watch=null,first=null;
+function distance(a,b){const R=6371000,r=x=>x*Math.PI/180,la=r(b.latitude-a.latitude),lo=r(b.longitude-a.longitude),q=Math.sin(la/2)**2+Math.cos(r(a.latitude))*Math.cos(r(b.latitude))*Math.sin(lo/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function speak(){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();["VT Sir found","VT Sir found"].forEach((t,i)=>{let u=new SpeechSynthesisUtterance(t);u.rate=.9;setTimeout(()=>speechSynthesis.speak(u),i*1000)})}
+function update(p){let c=p.coords;$("loc").textContent=c.latitude.toFixed(5)+", "+c.longitude.toFixed(5);$("coords").textContent="LAT "+c.latitude.toFixed(5)+" // LON "+c.longitude.toFixed(5);$("acc").textContent="±"+Math.round(c.accuracy)+" m";$("time").textContent=new Date().toLocaleTimeString();$("dist").textContent=first?Math.round(distance(first,c))+" m":"0 m";$("signal").textContent=c.accuracy<30?"SIGNAL STRONG":c.accuracy<100?"SIGNAL GOOD":"SIGNAL WEAK";$("status").textContent="● LOCATION ACTIVE"}
+$("start").onclick=()=>{if(!navigator.geolocation)return alert("Geolocation is not supported.");$("start").disabled=true;$("stop").disabled=false;$("status").textContent="● ACQUIRING…";navigator.geolocation.getCurrentPosition(p=>{first=p.coords;update(p);speak()},()=>{alert("Location permission was not granted.");$("start").disabled=false;$("stop").disabled=true});watch=navigator.geolocation.watchPosition(update,()=>{},{enableHighAccuracy:true,maximumAge:3000,timeout:15000})};
+$("stop").onclick=()=>{if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;first=null;$("start").disabled=false;$("stop").disabled=true;$("status").textContent="● STANDBY";["loc","acc","time","dist","coords","signal"].forEach((id,i)=>$(id).textContent=["NOT DETECTED","—","—","0 m","AWAITING LOCATION","SIGNAL —"][i])};
+</script></body></html>
